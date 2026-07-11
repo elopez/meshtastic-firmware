@@ -334,7 +334,6 @@ void PositionModule::sendOurPosition()
     for (uint8_t channelNum = 0; channelNum < 8; channelNum++) {
         if (getPositionPrecisionForChannel(channelNum) != 0) {
             sendOurPosition(NODENUM_BROADCAST, requestReplies, channelNum);
-            return;
         }
     }
 }
@@ -347,8 +346,8 @@ void PositionModule::sendOurPosition(NodeNum dest, bool wantReplies, uint8_t cha
     }
 
     // cancel any not yet sent (now stale) position packets
-    if (prevPacketId) // if we wrap around to zero, we'll simply fail to cancel in that rare case (no big deal)
-        service->cancelSending(prevPacketId);
+    if (prevPacketId[channel]) // if we wrap around to zero, we'll simply fail to cancel in that rare case (no big deal)
+        service->cancelSending(prevPacketId[channel]);
 
     // Set the class precision value for this particular packet.
     precision = getPositionPrecisionForChannel(channel);
@@ -366,7 +365,7 @@ void PositionModule::sendOurPosition(NodeNum dest, bool wantReplies, uint8_t cha
         p->priority = meshtastic_MeshPacket_Priority_RELIABLE;
     else
         p->priority = meshtastic_MeshPacket_Priority_BACKGROUND;
-    prevPacketId = p->id;
+    prevPacketId[channel] = p->id;
 
     if (channel > 0)
         p->channel = channel;

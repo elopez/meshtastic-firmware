@@ -12,7 +12,7 @@ class PositionModule : public ProtobufModule<meshtastic_Position>, private concu
         CallbackObserver<PositionModule, const meshtastic::Status *>(this, &PositionModule::handleStatusUpdate);
 
     /// The id of the last packet we sent, to allow us to cancel it if we make something fresher
-    PacketId prevPacketId = 0;
+    PacketId prevPacketId[8] = {};
 
     /// We limit our GPS broadcasts to a max rate
     uint32_t lastGpsSend = 0;
